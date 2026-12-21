@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Reduce motion",
+    "description": "Stop looping effects on status indicators and loading placeholders while keeping timers and progress visible.",
+    "detail": "docs/DETAIL.md"
+  }
+}

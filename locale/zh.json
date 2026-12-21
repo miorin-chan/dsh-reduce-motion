@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "减少动态效果",
+    "description": "停止运行提示和加载占位条的循环动效，保留计时与进度。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}
