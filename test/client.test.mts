@@ -10,13 +10,13 @@ test('the only plugin entry is opt-in and ships localized instructions', () => {
   const patch = read(manifest.dsh.bundle.patch)
   assert.match(patch, /- id: dsh-reduce-motion\s+name: '@miorin\/dsh-reduce-motion'\s+disabled: true\s*$/)
   assert.equal(patch.match(/- id:/g)?.length, 1)
-  const details = new Set<string>()
   for (const locale of ['en', 'zh', 'ja', 'de', 'es', 'fr', 'pt', 'ru']) {
     const { meta } = JSON.parse(read(`locale/${locale}.json`))
     assert.ok(meta.title && meta.description)
-    details.add(read(meta.detail).trim())
+    const detail = locale === 'en' ? 'docs/DETAIL.md' : locale === 'zh' ? 'docs/DETAIL.zh.md' : undefined
+    assert.equal(meta.detail, detail, locale)
+    if (detail !== undefined) assert.ok(read(detail).trim(), locale)
   }
-  assert.equal(details.size, 8)
 })
 
 function load() {

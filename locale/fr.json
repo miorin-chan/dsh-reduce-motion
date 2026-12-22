@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "Réduire les animations",
-    "description": "Arrête les animations en boucle des indicateurs d’état et de chargement tout en gardant le temps écoulé et la progression visibles.",
-    "detail": "docs/DETAIL.fr.md"
+    "description": "Arrête les animations en boucle des indicateurs d’état et de chargement. Désactivé par défaut : activez le composant ci-dessous."
   }
 }

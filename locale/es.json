@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "Reducir movimiento",
-    "description": "Detiene las animaciones en bucle de los indicadores de estado y de carga sin ocultar el tiempo ni el progreso.",
-    "detail": "docs/DETAIL.es.md"
+    "description": "Detiene las animaciones en bucle de los indicadores de estado y de carga. Viene desactivado: active el componente más abajo."
   }
 }

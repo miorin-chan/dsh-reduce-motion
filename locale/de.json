@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "Bewegung reduzieren",
-    "description": "Stoppt Endlosanimationen von Statusanzeigen und Platzhaltern beim Laden. Zeit und Fortschritt bleiben sichtbar.",
-    "detail": "docs/DETAIL.de.md"
+    "description": "Stoppt Endlosanimationen von Statusanzeigen und Ladeplatzhaltern. Standardmäßig aus: Schalten Sie die Komponente unten ein."
   }
 }

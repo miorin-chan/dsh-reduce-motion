@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "Reduzir movimento",
-    "description": "Interrompe as animações contínuas dos indicadores de estado e carregamento, mantendo o tempo e o progresso visíveis.",
-    "detail": "docs/DETAIL.pt.md"
+    "description": "Interrompe as animações contínuas dos indicadores de status e de carregamento. Vem desativado: ative o componente abaixo."
   }
 }
