@@ -1,16 +1,19 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { runInNewContext } from 'node:vm'
+import { DSH_LOCALES, createTestContext, loadClientBundle } from '@miorin/dsh-plugin-test-kit'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const manifest = JSON.parse(read('package.json'))
+const bundle = loadClientBundle(new URL('../client.js', import.meta.url), {
+  expectedId: manifest.name,
+})
 
 test('the only plugin entry is opt-in and ships localized instructions', () => {
   const patch = read(manifest.dsh.bundle.patch)
   assert.match(patch, /- id: dsh-reduce-motion\s+name: '@miorin\/dsh-reduce-motion'\s+disabled: true\s*$/)
   assert.equal(patch.match(/- id:/g)?.length, 1)
-  for (const locale of ['en', 'zh', 'ja', 'de', 'es', 'fr', 'pt', 'ru']) {
+  for (const locale of DSH_LOCALES) {
     const { meta } = JSON.parse(read(`locale/${locale}.json`))
     assert.ok(meta.title && meta.description)
     const detail = locale === 'en' ? 'docs/DETAIL.md' : locale === 'zh' ? 'docs/DETAIL.zh.md' : undefined
@@ -19,33 +22,39 @@ test('the only plugin entry is opt-in and ships localized instructions', () => {
   }
 })
 
-function load() {
-  const sheets = new Set()
-  let plugin
-  const window = { __ModuleLoader__: { load(entry) {
-    assert.equal(entry.id, manifest.name)
-    plugin = entry.factory()
-  } } }
-  const document = {
-    head: { append(node) { sheets.add(node) } },
-    createElement(tag) {
-      assert.equal(tag, 'style')
-      return { dataset: {}, textContent: '', remove() { sheets.delete(this) } }
+function load(after: (cleanup: () => void) => void) {
+  const sheets = new Set<{ dataset: Record<string, string>; textContent: string; remove(): void }>()
+  const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
+  Object.defineProperty(globalThis, 'document', {
+    value: {
+      head: { append(node: { dataset: Record<string, string>; textContent: string; remove(): void }) { sheets.add(node) } },
+      createElement(tag: string) {
+        assert.equal(tag, 'style')
+        return { dataset: {}, textContent: '', remove() { sheets.delete(this) } }
+      },
     },
-  }
-  runInNewContext(read('client.js'), { window, document })
+    configurable: true,
+    writable: true,
+  })
+  after(() => {
+    if (previousDocument !== undefined) Object.defineProperty(globalThis, 'document', previousDocument)
+    else Reflect.deleteProperty(globalThis, 'document')
+  })
   assert.equal(sheets.size, 0)
   function mount() {
-    let dispose
-    plugin.apply({ effect(install) { assert.equal(dispose, undefined); dispose = install() } })
-    assert.equal(typeof dispose, 'function')
-    return dispose
+    const ctx = createTestContext({ includeClientServices: false })
+    bundle.plugin.apply(ctx)
+    assert.equal(ctx.activeEffectCount, 1)
+    return () => {
+      ctx.disposeSync()
+      ctx.assertClean()
+    }
   }
   return { sheets, mount }
 }
 
-test('each activation owns a single sheet and cleans up only its own changes', () => {
-  const { mount, sheets } = load()
+test('each activation owns a single sheet and cleans up only its own changes', (t) => {
+  const { mount, sheets } = load(fn => t.after(fn))
   const removeFirst = mount()
   assert.equal(sheets.size, 1)
   const first = [...sheets][0]
@@ -61,8 +70,8 @@ test('each activation owns a single sheet and cleans up only its own changes', (
   assert.equal(sheets.size, 0)
 })
 
-test('limits overrides to known decorations and leaves interactions alone', () => {
-  const { mount, sheets } = load()
+test('limits overrides to known decorations and leaves interactions alone', (t) => {
+  const { mount, sheets } = load(fn => t.after(fn))
   const dispose = mount()
   const [{ textContent: css }] = sheets
   assert.match(css, /_runningWhaleAnimated"\]:has\(\+ svg\[class\$="_runningWhaleStill"\]\)/)
