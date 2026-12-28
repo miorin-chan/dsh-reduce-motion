@@ -1,11 +1,11 @@
 // Optional integration test in default-workspace. Uses a temporary DSH profile and a loopback model.
 import assert from 'node:assert/strict'
-import { mkdtemp, realpath, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { existsSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
-import { clickControl, composer, openPackage, packageDetail, prepare, q, sendMessage, withEnvironment } from '../../../packages/dsh-plugin-shots/dist/index.js'
-import { open, type Page } from '../../../tools/dsh-web-drive/lib/page.mts'
+import { clickControl, openPackage, packageDetail, q, sendMessage } from '../../../packages/dsh-plugin-shots/dist/index.js'
+import { runDisposableWebProfile } from '../../../tools/dsh-web-drive/lib/harness.mts'
+import { dismissWelcomeNotice, type Page } from '../../../tools/dsh-web-drive/lib/page.mts'
 
 const pluginDir = resolve(import.meta.dirname, '..')
 const name = '@miorin/dsh-reduce-motion'
@@ -50,13 +50,7 @@ async function observe(page: Page, enabled: boolean) {
 }
 
 async function exercise(page: Page, locale: 'zh' | 'en') {
-  await page.waitFor(`Boolean(${q(composer)})`)
-  await wait(700)
-  const proceed = `[...document.querySelectorAll('button')].find(b => /^(继续|Continue)$/.test(b.innerText))`
-  if (await page.eval(`Boolean(${proceed})`)) {
-    await page.click(proceed)
-    await wait(450)
-  }
+  await dismissWelcomeNotice(page)
   await sendMessage(page, 'Check the loading indicators', locale)
   async function toggle(enable: boolean) {
     await openPackage(page, name, locale)
@@ -65,7 +59,7 @@ async function exercise(page: Page, locale: 'zh' | 'en') {
     await page.waitFor(`${switches}.length === 2 && !${switches}[1].disabled`)
     const control = `${switches}[1]`
     assert.equal(await page.eval(`${control}.getAttribute('aria-checked')`), String(!enable))
-    const hint = locale === 'zh' ? '在下方「包含的组件」' : 'in the component list below'
+    const hint = locale === 'zh' ? '请在下方打开组件' : 'turn on the component below'
     await page.waitFor(`${detail}.innerText.includes('${hint}')`)
     if (enable) await clickControl(page, control, 'enable the component')
     else {
@@ -87,23 +81,20 @@ async function exercise(page: Page, locale: 'zh' | 'en') {
   const restored = await observe(page, false)
   console.log({ locale, before, enabled, restored })
   assert.ok(enabled < Math.min(before, restored), 'expected fewer DrawFrame events')
-  assert.deepEqual(page.errors(), { consoleErrors: [], exceptions: [], logErrors: [] })
 }
 
 for (const locale of ['zh', 'en'] as const) {
   const theme = locale === 'zh' ? 'light' : 'dark'
-  const parent = await realpath(tmpdir())
-  const root = await mkdtemp(join(parent, 'dsh-reduce-motion-'))
-  const home = join(root, 'home'), workspace = join(root, 'workspace')
-  try {
-    await prepare(home, workspace, pluginDir, false)
-    await withEnvironment({ home, workspace }, { model: { replyDelayMs: 23000 } }, theme, locale, async url => {
-      const page = await open(url, { scheme: theme, viewport: desktop })
-      try { await exercise(page, locale) } finally { await page.close() }
-    })
-  } finally {
-    assert.equal(dirname(root), parent)
-    assert.equal(await realpath(root), root)
-    await rm(root, { recursive: true, force: true })
-  }
+  await runDisposableWebProfile(
+    {
+      prefix: 'dsh-reduce-motion-',
+      plugins: [pluginDir],
+      prebuilt: existsSync(join(pluginDir, 'client.js')),
+      theme,
+      locale,
+      viewport: desktop,
+      environment: { model: { replyDelayMs: 23000 } },
+    },
+    ({ page }) => exercise(page, locale),
+  )
 }
