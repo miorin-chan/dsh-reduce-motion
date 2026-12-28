@@ -1,4 +1,5 @@
 import type { Context } from '@deepseek-ai/cordis'
+import { mountPluginStyle } from '@miorin/dsh-client-micro-ui/style'
 
 // DSH 0.3.0-rc.4 has no per-app motion preference. Keep the host's DOM,
 // accessibility tree, progress values and native resting styles intact.
@@ -48,11 +49,5 @@ const styles = `
 `
 
 export function apply(ctx: Context) {
-  ctx.effect(() => {
-    const sheet = document.createElement('style')
-    sheet.dataset.dshReduceMotion = ''
-    sheet.textContent = styles
-    document.head.append(sheet)
-    return () => sheet.remove()
-  })
+  ctx.effect(() => mountPluginStyle('dsh-reduce-motion', styles, { attributes: { 'data-dsh-reduce-motion': '' } }))
 }

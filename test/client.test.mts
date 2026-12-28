@@ -53,16 +53,19 @@ function load(after: (cleanup: () => void) => void) {
   return { sheets, mount }
 }
 
-test('each activation owns a single sheet and cleans up only its own changes', (t) => {
+test('shares a single refcounted sheet across activations and cleans up when the last disposes', (t) => {
   const { mount, sheets } = load(fn => t.after(fn))
   const removeFirst = mount()
   assert.equal(sheets.size, 1)
   const first = [...sheets][0]
+  assert.equal(first.dataset.plugin, 'dsh-reduce-motion')
+  assert.equal(first.dataset.dshReduceMotion, '')
   const removeSecond = mount()
-  assert.equal(sheets.size, 2)
+  assert.equal(sheets.size, 1)
+  assert.equal([...sheets][0], first)
   removeFirst()
   removeFirst()
-  assert.equal(sheets.has(first), false)
+  assert.equal(sheets.has(first), true)
   assert.equal(sheets.size, 1)
   removeSecond()
   assert.equal(sheets.size, 0)
