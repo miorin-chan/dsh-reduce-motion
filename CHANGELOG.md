@@ -1,5 +1,10 @@
 # 版本记录
 
+## 0.1.3 — 2026-12-29
+
+- Adopt shared web-drive harness and align locale hint in verify-web.
+- Mount styles via shared refcounted mountPluginStyle.
+
 ## 0.1.2 — 2026-12-28
 
 - 压缩客户端脚本，并生成供调试使用的源码映射。
