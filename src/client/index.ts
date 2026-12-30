@@ -48,6 +48,6 @@ const styles = `
 .CE-Lsq_loading i { opacity: 0.6; }
 `
 
-export function apply(ctx: Context) {
+export function apply(ctx: Pick<Context, 'effect'>) {
   ctx.effect(() => mountPluginStyle('dsh-reduce-motion', styles, { attributes: { 'data-dsh-reduce-motion': '' } }))
 }
