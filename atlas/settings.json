@@ -1,6 +1,18 @@
 {
   "version": 1,
   "owner": "@miorin/dsh-reduce-motion",
+  "flags": {
+    "workflowImpact": {
+      "en": "While tasks run, the whale tail, status spinners, text shimmer, and loading placeholders stay still instead of animating. Timers and measured progress bars keep updating, so static indicators do not mean a task has stalled.",
+      "zh": "任务运行期间，聊天鲸尾、状态圆环、文字扫光和加载占位条都会保持静止，仅保留静态图标、计时与实际进度，不要误以为任务卡住。",
+      "ja": "タスク実行中も、クジラの尾、状態スピナー、文字のハイライト、読み込みプレースホルダーは動かず静止したままになります。経過時間と実際の進捗バーは更新され続けるため、静止していても停止ではありません。",
+      "de": "Während Aufgaben laufen, bleiben Walflosse, Statuskreise, Textschimmer und Ladeplatzhalter unbewegt statt animiert. Zeitangaben und echte Fortschrittsbalken laufen weiter — ruhende Anzeigen bedeuten keinen Stillstand.",
+      "es": "Mientras se ejecutan tareas, la cola de ballena, los indicadores giratorios, el brillo del texto y los marcadores de carga permanecen fijos sin animarse. El tiempo y las barras de progreso real siguen avanzando, así que un indicador estático no significa que la tarea se haya detenido.",
+      "fr": "Pendant l’exécution des tâches, la queue de baleine, les indicateurs d’état, le reflet du texte et les espaces réservés de chargement restent immobiles. Les compteurs et les barres de progression réelle continuent d’avancer : un indicateur fixe ne signifie pas que la tâche est bloquée.",
+      "pt": "Enquanto as tarefas são executadas, a cauda da baleia, os indicadores giratórios, o brilho do texto e os espaços de carregamento ficam parados, sem animação. Os contadores de tempo e as barras de progresso real continuam avançando, então indicadores estáticos não significam travamento.",
+      "ru": "Во время выполнения задач хвост кита, круговые индикаторы состояния, перелив текста и полосы загрузки остаются неподвижными. Таймеры и шкалы реального прогресса продолжают обновляться, поэтому статичный индикатор не означает, что задача зависла."
+    }
+  },
   "items": [
     {
       "id": "enabled",
